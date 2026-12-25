@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>百味查价 · 产品价格查询</title>
+  <meta name="description" content="按品名、规格或条码查询友加、厨大哥和大娘调味品，查看商超及流通渠道的价格和历史查询记录。">
+  <meta name="theme-color" content="#fcf9f3">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./catalog.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1" stroke-width="2.3"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.7"/><path d="M16.2 16.2 22 22"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13m0-13-13 13"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M2.5 5v5h5M3 10a9.3 9.3 0 1 1 1.5 7M12 7v5l3.6 2.3"/></symbol>
+    <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1.1 14a1 1 0 0 0 1 1h9.8a1 1 0 0 0 1-1L19 6M10 10v7m4-7v7"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.7 11.7l2.3 2.4 4.6-4.7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="主导航">
+      <a class="brand" href="./"><img src="./mark.svg" width="39" height="39" alt="">百味查价</a>
+      <button id="browse"><svg aria-hidden="true"><use href="#grid"/></svg>产品目录</button>
+      <span class="divider"></span>
+      <a class="calculator" href="https://js.dzpp.uk/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#calc"/></svg><span>价格计算器</span><svg class="out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5H6m13 0v13"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="spice left"></div><div class="spice right"></div>
+      <h1 id="title">产品<span>价格<svg viewBox="0 0 110 12" aria-hidden="true"><path d="M1 8Q48-4 104 4L109 8Q48 4 3 12Z"/></svg></span>查询</h1>
+      <p class="meta" id="meta">正在加载产品目录…</p>
+      <div class="search-wrap">
+        <form id="lookup" role="search">
+          <svg class="glass" aria-hidden="true"><use href="#search"/></svg>
+          <input id="keyword" role="combobox" type="text" inputmode="search" enterkeyhint="search" placeholder="输入产品名称、规格或条码" aria-label="产品名称、规格或条码" aria-controls="options" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+          <button id="reset" type="button" aria-label="清空搜索" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+          <button type="submit" class="primary" id="submit" disabled>查询价格</button>
+        </form>
+        <div id="suggestions" hidden>
+          <div id="summary" role="status"></div>
+          <div role="listbox" aria-label="待选产品" id="options"></div>
+        </div>
+      </div>
+      <div class="examples" aria-label="搜索示例"><span>试试搜</span><button>藤椒油</button><button>五香粉</button><button>火锅底料</button><button>辣椒面</button></div>
+      <noscript>请启用 JavaScript 以加载产品和查询价格。</noscript>
+    </section>
+
+    <div class="content">
+      <section class="panel" id="result" aria-label="查询结果" aria-live="polite" hidden></section>
+      <section class="panel" aria-labelledby="historyTitle">
+        <div class="panel-title">
+          <h2 id="historyTitle"><svg aria-hidden="true"><use href="#clock"/></svg>查询历史</h2>
+          <span id="count" hidden></span>
+          <button id="clear" disabled><svg aria-hidden="true"><use href="#bin"/></svg>清空记录</button>
+        </div>
+        <div id="empty">
+          <svg class="empty-art" viewBox="0 0 142 108" fill="none" aria-hidden="true">
+            <ellipse cx="71" cy="97" rx="51" ry="4" fill="#f6efe4"/>
+            <circle cx="69" cy="55" r="48" fill="#fcf5e9"/>
+            <g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-10 64 55)">
+                <path d="M37 84V23a6 6 0 0 1 6-6h46a7 7 0 0 1 7 7v62H42Z" fill="#f8dbaa" stroke="#b98d56"/>
+                <path d="M33 87V22a6 6 0 0 1 6-6h51q-5 1-5 8v64l-6-4-7 5-6-5-7 5-6-5-7 5-6-5Z" fill="#fffefa" stroke="#987a56"/>
+                <path d="M45 52h28M45 61h28M45 70h18" stroke="#dcc7ac" stroke-width="3"/>
+                <path d="m47 27 7 7 7-7m-7 7v10m-7-9h14m-14 5h14" stroke="#e77645" stroke-width="2.6"/>
+              </g>
+              <circle cx="94" cy="74" r="22" fill="#fdede0" stroke="#c76338"/>
+              <circle cx="94" cy="74" r="17" fill="white" stroke="#f8cfac" stroke-width="1.5"/>
+              <path d="M94 63v12l8 5" stroke="#c76338" stroke-width="3"/>
+              <path d="M16 49h8m-4-4v8m91-23h10m-5-5v10" stroke="#eab16d"/>
+              <path d="m108 47 5-4m-12-1 1-5" stroke="#dc885b"/>
+            </g>
+          </svg>
+          <strong>暂无查询记录</strong>
+          <p>选中产品后，查询结果会显示在这里</p>
+        </div>
+        <div id="history" hidden></div>
+        <button id="more" hidden></button>
+      </section>
+      <footer><svg aria-hidden="true"><use href="#shield"/></svg><span id="privacy">查询记录仅保存在当前浏览器</span></footer>
+    </div>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">清空查询记录？</h2>
+    <p>当前浏览器中的全部查价记录将被删除，且无法恢复。</p>
+    <form method="dialog"><button value="cancel" autofocus>取消</button><button class="primary" value="clear">确认清空</button></form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
