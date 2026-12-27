@@ -7,15 +7,18 @@
   <meta name="description" content="按品名、规格或条码查询友加、厨大哥和大娘调味品，查看商超及流通渠道的价格和历史查询记录。">
   <meta name="theme-color" content="#fcf9f3">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=scan1">
   <script defer src="./catalog.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./scanner.js?v=1"></script>
+  <script defer src="./app.js?v=scan1"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1" stroke-width="2.3"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.7"/><path d="M16.2 16.2 22 22"/></symbol>
+    <symbol id="barcode" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M6 8v8m3-8v8m6-8v8m3-8v8"/><path d="M12 8v8" stroke-width="1.1"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13m0-13-13 13"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><path d="M2.5 5v5h5M3 10a9.3 9.3 0 1 1 1.5 7M12 7v5l3.6 2.3"/></symbol>
@@ -40,8 +43,9 @@
       <div class="search-wrap">
         <form id="lookup" role="search">
           <svg class="glass" aria-hidden="true"><use href="#search"/></svg>
-          <input id="keyword" role="combobox" type="text" inputmode="search" enterkeyhint="search" placeholder="输入产品名称、规格或条码" aria-label="产品名称、规格或条码" aria-controls="options" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+          <input id="keyword" role="combobox" type="text" inputmode="search" enterkeyhint="search" placeholder="输入品名、规格或条码" aria-label="产品名称、规格或条码" aria-controls="options" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
           <button id="reset" type="button" aria-label="清空搜索" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+          <button id="scan" type="button" aria-label="扫码查价" aria-haspopup="dialog" aria-controls="scanner" disabled><svg aria-hidden="true"><use href="#barcode"/></svg>扫码</button>
           <button type="submit" class="primary" id="submit" disabled>查询价格</button>
         </form>
         <div id="suggestions" hidden>
@@ -89,6 +93,24 @@
     </div>
   </main>
 
+  <dialog id="scanner" aria-labelledby="scanTitle" aria-describedby="scanStatus">
+    <div class="scan-heading">
+      <h2 id="scanTitle"><svg aria-hidden="true"><use href="#barcode"/></svg>扫码查价</h2>
+      <button id="scanClose" type="button" aria-label="关闭扫码" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="scanPreview">
+      <video id="scanVideo" muted autoplay playsinline aria-hidden="true"></video>
+      <div class="scan-target" aria-hidden="true"><i></i></div>
+    </div>
+    <p id="scanStatus" role="status" aria-live="polite"></p>
+    <button type="button" class="primary" id="scanRetry" hidden>重新扫码</button>
+    <div class="scan-actions">
+      <input id="scanFile" type="file" accept="image/*" hidden>
+      <button id="scanPhoto" type="button"><svg aria-hidden="true"><use href="#photo"/></svg>从相册识别</button>
+      <button id="scanManual" type="button">手动输入</button>
+    </div>
+    <small><svg aria-hidden="true"><use href="#shield"/></svg>仅在本机识别，不上传画面或照片</small>
+  </dialog>
   <dialog id="confirm" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">清空查询记录？</h2>
     <p>当前浏览器中的全部查价记录将被删除，且无法恢复。</p>

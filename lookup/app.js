@@ -321,5 +321,11 @@
     const bounds = result.getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > window.innerHeight) result.scrollIntoView?.({block:'nearest'});
   }
+  window.installBarcodeScanner?.({
+    onOpen: hideMenu,
+    hasCode: code => byCode.has(code),
+    onMatch: code => select(byCode.get(code)),
+    onManual: () => { reset(); input.focus(); }
+  });
   renderHistory();
 })();
